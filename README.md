@@ -2,6 +2,12 @@
 
 PaySphere lets a demo operator move simulated credits among pre-seeded wallets, then inspect the posted transfer and each wallet's balance. It contains no real funds, card information or banking credentials. Built with AI assistance as a portfolio project.
 
+## Live demo
+
+[Explore the public PaySphere demo](https://paysphere-mustaq888.vercel.app/?demo=1). Browse fictional wallet balances and filter the sample transfer journal without signing in.
+
+The [operator workspace](https://paysphere-mustaq888.vercel.app/) uses a private login and persists simulated transfers in Neon PostgreSQL. The deployment owner can find `DEMO_PASSWORD` in Render and sign in as `operator`. The live check posted a seven-credit transfer and verified it in the journal after a reload.
+
 ## Relationship to existing portfolio projects
 
 Finora Ledger already implements a simulated wallet using Java HttpServer, JDBC and vanilla JavaScript. PaySphere is a Spring Boot and React modernization checkpoint for that portfolio topic. It models named wallets, authenticated administration and PostgreSQL-backed transfers with ordered row locks. Review and verify it as a modernization branch before deciding how to integrate it with the existing Finora demo. CrediKhaata covers shop customer credit and repayment, a separate workflow.
