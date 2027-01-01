@@ -1,6 +1,8 @@
 # PaySphere
 
 PaySphere lets a demo operator move simulated credits among pre-seeded wallets, then inspect the posted transfer and each wallet's balance. It contains no real funds, card information or banking credentials. Built with AI assistance as a portfolio project.
+username:operator
+password:b28bb3332f8bbce72ed8fc0e96a00c23
 
 ## Live demo
 
