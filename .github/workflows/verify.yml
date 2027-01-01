@@ -1,0 +1,66 @@
+name: Verify PaySphere
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: paysphere
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DB_URL: jdbc:postgresql://127.0.0.1:5432/paysphere
+      DB_USER: postgres
+      DB_PASSWORD: ci-only
+      DEMO_USER: demo
+      DEMO_CLEAR_PASSWORD: ci-only
+      DEMO_PASSWORD_HASH: '{noop}ci-only'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B verify
+      - name: Verify API, authorization, retry and restart
+        run: |
+          start() {
+            java -jar target/paysphere-0.1.0.jar > /tmp/paysphere.log 2>&1 &
+            pid=$!
+            for attempt in {1..45}; do
+              if curl -fsS -u "$DEMO_USER:$DEMO_CLEAR_PASSWORD" http://localhost:8080/api/wallets >/dev/null; then return; fi
+              sleep 1
+            done
+            cat /tmp/paysphere.log
+            return 1
+          }
+          start
+          bash checks/api.sh
+          kill "$pid"
+          wait "$pid" || true
+          start
+          bash checks/api.sh reopen

@@ -1,0 +1,33 @@
+:root{font-family:system-ui,sans-serif;color:#33213e;background:#faf5ef;font-size:16px;line-height:1.55}
+*{box-sizing:border-box}
+body{margin:0}
+header{display:flex;align-items:center;gap:1rem;padding:1rem max(1rem,calc((100% - 66rem)/2));background:#31203a;color:#f7ecd9;white-space:nowrap}
+header span{font-size:.875rem}
+header button{margin-left:auto}
+.mark{font-weight:780;letter-spacing:-.055em;font-size:1.5rem;color:inherit;text-decoration:none}
+main{max-width:68rem;margin:auto;padding:1.25rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;border-bottom:1px solid #daccd4;margin:1rem 0 2rem}
+nav a{padding:.5rem .8rem;color:#51335f;text-decoration:none}
+nav [aria-current=page]{border-bottom:3px solid #723089;font-weight:700}
+h1{font-family:Georgia,serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:400;line-height:1.1;margin:1rem 0 1.4rem}
+.hero{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:#50245e;color:#fff0de;padding:clamp(1.3rem,5vw,3rem)}
+.hero strong{font-size:clamp(2rem,8vw,5rem);line-height:1}
+.hero a{color:#fff0de}
+.wallets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem}
+.wallets article,.panel,.login{padding:1.3rem;background:#fffdfa;border:1px solid #d8cad5}
+.wallets h2{font-size:1rem}
+.wallets article p{font-size:1.5rem}
+.login{max-width:35rem;margin:2rem auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:.8rem}
+form{display:grid;gap:1rem;max-width:34rem}
+label{display:grid;gap:.35rem;font-weight:650;max-width:32rem}
+input,select,button{font:inherit;padding:.6rem;border:1px solid #91799a;background:white;border-radius:.2rem;color:#33213e;min-width:0}
+button{cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}
+.primary{background:#50245e;color:white;justify-self:start}
+:focus-visible{outline:3px solid #a16631;outline-offset:3px}
+.table{margin-top:1rem;overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left}
+caption{text-align:left;padding:.5rem 0}
+td,th{padding:.6rem;border-bottom:1px solid #daccd4;white-space:nowrap}
+[role=alert]{color:#94213a}
