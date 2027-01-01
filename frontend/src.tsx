@@ -4,12 +4,21 @@ import "./style.css";
 
 type Wallet = {id: number; label: string; balance: number};
 type Transfer = {id: string; sender: number; recipient: number; credits: number; createdAt: string};
+const demo = new URLSearchParams(location.search).get("demo") === "1";
+const sampleWallets: Wallet[] = [
+  {id: 1, label: "Everyday Wallet", balance: 3350},
+  {id: 2, label: "Travel Fund", balance: 1650},
+  {id: 3, label: "Savings Wallet", balance: 2000},
+];
+const sampleJournal: Transfer[] = [
+  {id: "sample-transfer", sender: 1, recipient: 2, credits: 150, createdAt: "2026-12-31T09:30:00Z"},
+];
 const routes = {overview: "Overview", wallets: "Wallets", transfer: "Transfer", journal: "Journal"} as const;
 type Route = keyof typeof routes;
 const format = new Intl.NumberFormat("en-IN");
 const getRoute = (): Route => {
   const key = location.hash.slice(2);
-  return Object.hasOwn(routes, key) ? key as Route : "overview";
+  return Object.hasOwn(routes, key) && (!demo || key !== "transfer") ? key as Route : "overview";
 };
 function encodeCredentials(user: string, password: string) {
   const bytes = new TextEncoder().encode(user + ":" + password);
@@ -28,8 +37,8 @@ async function api<T>(path: string, auth: string, init?: RequestInit): Promise<T
 function App() {
   const [route, setRoute] = useState(getRoute);
   const [auth, setAuth] = useState("");
-  const [wallets, setWallets] = useState<Wallet[]>([]);
-  const [journal, setJournal] = useState<Transfer[]>([]);
+  const [wallets, setWallets] = useState<Wallet[]>(demo ? sampleWallets : []);
+  const [journal, setJournal] = useState<Transfer[]>(demo ? sampleJournal : []);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -89,22 +98,24 @@ function App() {
   const label = (id: number) => wallets.find(wallet => wallet.id === id)?.label ?? String(id);
   const visible = journal.filter(entry => !walletFilter || entry.sender === Number(walletFilter) || entry.recipient === Number(walletFilter));
   return <>
-    <header><a href="#/overview" className="mark">PaySphere</a><span>Wallet simulator</span>
+    <header><a href="#/overview" className="mark">PaySphere</a><span>{demo ? "Public demo · Sample credits" : "Wallet simulator"}</span>
+      {demo && <a href="./">Workspace sign-in</a>}
       {auth && <button onClick={() => {setAuth(""); setJournal([]); setWallets([]); setRequest(undefined); setError(""); setNotice(""); setWalletFilter("");}} disabled={busy}>Sign out</button>}
     </header>
     <main>
-      {!auth ? <section className="login"><p className="eyebrow">Sandbox access</p><h1>Sign in to the simulator</h1>
+      {!demo && !auth ? <section className="login"><p className="eyebrow">Sandbox access</p><h1>Sign in to the simulator</h1>
         <p>Use your PaySphere demo credentials. The ledger holds simulated credits.</p>
         <form onSubmit={login}><label>Username<input name="user" autoComplete="username" required /></label>
           <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
           <button className="primary" disabled={busy}>{busy ? "Signing in…" : "Open workspace"}</button></form>
+        <p><a href="?demo=1">Explore the public demo</a></p>
       </section> : <>
-        <nav aria-label="Workspace">{Object.entries(routes).map(([key, title]) =>
+        <nav aria-label="Workspace">{Object.entries(routes).filter(([key]) => !demo || key !== "transfer").map(([key, title]) =>
           <a key={key} href={"#/" + key} aria-current={key === route ? "page" : undefined}>{title}</a>)}</nav>
         <h1>{routes[route]}</h1>
         {route === "overview" && <section className="hero"><div><p>Credits across all wallets</p>
           <strong>{format.format(wallets.reduce((sum, wallet) => sum + wallet.balance, 0))}</strong></div>
-          <div><p>{wallets.length} wallets</p><a href="#/transfer">Create a transfer →</a></div></section>}
+          <div><p>{wallets.length} wallets</p>{!demo && <a href="#/transfer">Create a transfer →</a>}</div></section>}
         {route === "wallets" && <section className="wallets">{wallets.map(wallet => <article key={wallet.id}>
           <h2>{wallet.label}</h2><p>{format.format(wallet.balance)} credits</p></article>)}</section>}
         {route === "transfer" && <form className="panel" onSubmit={transfer}>
